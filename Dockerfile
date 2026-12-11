@@ -1,4 +1,5 @@
-FROM python:3.15.3-slim-bookworm AS builder
+FROM python:3.15.2-slim-trixie AS builder
+
 # For now, this image includes various related tools (instead of a
 # minimal install of uncalled4).
 
@@ -20,7 +21,8 @@ RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
 # Install uncalled4 directly from the GitHub repository into the venv
-RUN pip install --no-cache-dir git+https://github.com/skovaka/uncalled4.git
+# (Disabled, in order to debug why this isn't working.)
+# RUN pip install --no-cache-dir git+https://github.com/skovaka/uncalled4.git
 
 # Create a working directory for data analysis
 WORKDIR /data
