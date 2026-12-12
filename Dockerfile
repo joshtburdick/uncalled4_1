@@ -14,22 +14,34 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     cmake \
     zlib1g-dev \
     libhdf5-dev \
+    vim \
+    gcc \
     && rm -rf /var/lib/apt/lists/*
-
-# Create a virtual environment to isolate the installation
-RUN python -m venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH"
 
 # Install uncalled4 directly from the GitHub repository into the venv
 # (Disabled, in order to debug why this isn't working.)
 # RUN pip install --no-cache-dir git+https://github.com/skovaka/uncalled4.git
 
 # Create a working directory for data analysis
-WORKDIR /data
+#WORKDIR /data
 
 # Create a non-root user and grant access to the working directory
-RUN useradd -m -u 1000 appuser && chown appuser:appuser /data
+WORKDIR /home/appuser
+RUN useradd -m -u 1000 appuser && chown appuser:appuser /home/appuser
 USER appuser
 
-# Set the default entrypoint
+# Create a virtual environment
+RUN python -m venv .venv
+ENV PATH=".venv/bin:$PATH"
+
+# Update pip
+RUN pip install --upgrade pip
+
+# Install PyTorch (includes bundled CUDA 12.x libraries)
+RUN pip install --no-cache-dir torch
+
+# Install uncalled4 (version which doesn't support FAST5, but doesn't require HDF5)
+# from GitHub
+# RUN pip install --no-cache-dir git+https://github.com/joshtburdick/uncalled4.git
+
 ENTRYPOINT ["bash"]
