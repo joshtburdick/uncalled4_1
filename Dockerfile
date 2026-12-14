@@ -1,4 +1,4 @@
-FROM python:3.15.2-slim-trixie AS builder
+FROM dhi.io/nvidia-cuda:13.2-debian13-cudnn-dev AS builder
 
 # For now, this image includes various related tools (instead of a
 # minimal install of uncalled4).
@@ -7,16 +7,18 @@ FROM python:3.15.2-slim-trixie AS builder
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-# Install dependencies
+# Install dependencies (note: some of these may already be installed in the base image,
+# but hopefully that won't be a problem).
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     build-essential \
+    python3-dev \
     cmake \
     zlib1g-dev \
     libhdf5-dev \
     vim \
-    gcc \
     && rm -rf /var/lib/apt/lists/*
+
 
 # Install uncalled4 directly from the GitHub repository into the venv
 # (Disabled, in order to debug why this isn't working.)
